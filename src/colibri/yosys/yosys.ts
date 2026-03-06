@@ -81,10 +81,15 @@ export function runYosysRaw(config: e_config, topTevel: string, sources: t_file[
         process_utils.createTempFileInHome("") : process_utils.create_temp_file("");
     
     const outputPathName = file_utils.get_filename(outputPathFilename, true);
+    // Escape output path for paths with spaces
+    const escapedOutputPath = outputPathName.replace(/\"/g, '\\"');
+
+    // Quote yosysPath if it contains spaces
+    const quotedYosysPath = yosysPath.includes(' ') ? `"${yosysPath}"` : yosysPath;
 
     let cmd =
         // eslint-disable-next-line max-len
-        `${preArguments} ${yosysPath} -p "${cmdFiles}; ${topLevelCmd}; proc; ${customArguments}; write_json ${outputPathName}; stat"`;
+        `${preArguments} ${quotedYosysPath} -p "${cmdFiles}; ${topLevelCmd}; proc; ${customArguments}; write_json \\"${escapedOutputPath}\\"; stat"`;
     cmd = removeEmptyCommands(cmd);
     
     const opt_exec = { cwd: get_directory(outputPathFilename) };
@@ -148,10 +153,15 @@ export async function runYosysGhdl(config: e_config, topTevel: string, sources: 
     const ghdlArguments = config.schematic.general.args_ghdl.trim();
 
     const outputPathFilename = process_utils.createTempFileInHome("");
+    // Escape output path for paths with spaces
+    const escapedOutputPath = outputPathFilename.replace(/\"/g, '\\"');
+
+    // Quote yosysPath if it contains spaces
+    const quotedYosysPath = yosysPath.includes(' ') ? `"${yosysPath}"` : yosysPath;
 
     let cmd =
         // eslint-disable-next-line max-len
-        `${preArguments} ${yosysPath} ${await getGHDLCommnand(preArguments, yosysPath)} -p "ghdl --std=08 -fsynopsys ${ghdlArguments} ${cmdFiles} --work=work -e ${topTevel}; ${topLevelCmd}; proc; ${customArguments}; write_json ${outputPathFilename}; stat"`;
+        `${preArguments} ${quotedYosysPath} ${await getGHDLCommnand(preArguments, yosysPath)} -p "ghdl --std=08 -fsynopsys ${ghdlArguments} ${cmdFiles} --work=work -e ${topTevel}; ${topLevelCmd}; proc; ${customArguments}; write_json \\"${escapedOutputPath}\\"; stat"`;
     cmd = removeEmptyCommands(cmd);
 
     const opt_exec = { cwd: process_utils.get_home_directory() };
@@ -265,11 +275,15 @@ export async function runYosysStandalone(config: e_config, topTevel: string, sou
 
 function getYosysReadFileCommandVhdl(filePath: string, logicalName: string): string {
     const libraryCommand = logicalName !== "" ? `--work=${logicalName}` : "--work=work";
-    return `${libraryCommand} "${filePath}"`;
+    // Escape quotes for paths with spaces to work inside -p "..."
+    const escapedPath = filePath.replace(/"/g, '\\"');
+    return `${libraryCommand} \\"${escapedPath}\\"`;
 }
 
 function getYosysReadFileCommandVerilog(filePath: string): string {
-    return `read_verilog -sv "${filePath}"`;
+    // Escape quotes for paths with spaces to work inside -p "..."
+    const escapedPath = filePath.replace(/"/g, '\\"');
+    return `read_verilog -sv \\"${escapedPath}\\"`;
 }
 
 function getToplevelCommand(topTevel: string): string {

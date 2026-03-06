@@ -86,14 +86,16 @@ export function buildLoadCommands(
     // Read Verilog files
     if (verilogFiles.length > 0) {
         const readVerilogOptions = config.read_verilog_options ? config.read_verilog_options.join(' ') : '';
-        const verilogFilesStr = verilogFiles.join(' ');
+        // Quote each file path to handle spaces
+        const verilogFilesStr = verilogFiles.map(f => `"${f}"`).join(' ');
         commands.push(`read_verilog ${readVerilogOptions} ${verilogFilesStr}`.trim());
     }
 
     // Read SystemVerilog files using read_verilog with -sv flag
     if (systemVerilogFiles.length > 0) {
         const readSVOptions = config.read_systemverilog_options ? config.read_systemverilog_options.join(' ') : '';
-        const svFilesStr = systemVerilogFiles.join(' ');
+        // Quote each file path to handle spaces
+        const svFilesStr = systemVerilogFiles.map(f => `"${f}"`).join(' ');
         commands.push(`read_verilog -sv ${readSVOptions} ${svFilesStr}`.trim());
     }
 
